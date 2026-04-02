@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOURAVX</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23080808'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='48' fill='%23C9A84C'>X</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+*::-webkit-scrollbar{width:4px;}
+*::-webkit-scrollbar-track{background:var(--bg);}
+*::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:2px;}
+*::-webkit-scrollbar-thumb:hover{background:var(--gold);}
+:root{
+  --gold:#C9A84C;
+  --gold-dim:#8B6914;
+  --bg:#080808;
+  --surface:#111111;
+  --surface2:#181818;
+  --text:#F0EDE6;
+  --muted:#7A7570;
+  --border:rgba(201,168,76,0.18);
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+}
+#cursor{
+  width:8px;height:8px;
+  background:var(--gold);
+  border-radius:50%;
+  position:fixed;pointer-events:none;
+  z-index:9999;transform:translate(-50%,-50%);
+  transition:width .25s,height .25s,opacity .25s,background .25s;
+  box-shadow:0 0 8px rgba(201,168,76,0.8),0 0 20px rgba(201,168,76,0.3);
+}
+#cursor-ring{
+  width:36px;height:36px;
+  border:1px solid rgba(201,168,76,0.6);
+  border-radius:50%;
+  position:fixed;pointer-events:none;
+  z-index:9998;transform:translate(-50%,-50%);
+  transition:width .3s,height .3s,border-color .3s,background .3s;
+}
+#cursor-dot{
+  width:2px;height:18px;
+  background:linear-gradient(to bottom,transparent,rgba(201,168,76,0.5),transparent);
+  position:fixed;pointer-events:none;
+  z-index:9997;transform:translate(-50%,-50%);
+  transition:opacity .3s;
+}
+a,button,nav a{cursor:none;}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:1.4rem 5%;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(to bottom,rgba(8,8,8,0.95),transparent);
+  backdrop-filter:blur(0px);
+  transition:background .4s ease,backdrop-filter .4s ease,padding .4s ease,border-bottom .4s ease;
+}
+nav.scrolled{
+  background:rgba(8,8,8,0.88);
+  backdrop-filter:blur(18px);
+  padding:1rem 5%;
+  border-bottom:1px solid rgba(201,168,76,0.12);
+}
+.logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2rem;letter-spacing:.15em;
+  color:var(--text);
+  text-decoration:none;
+}
+.logo span{color:var(--gold);}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{
+  font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;
+  transition:color .3s;
+  font-weight:600;
+}
+.nav-links a:hover{color:var(--gold);}
+.nav-cta{
+  background:transparent;border:1px solid var(--gold);
+  color:var(--gold);padding:.55rem 1.4rem;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;
+  text-decoration:none;
+  transition:background .3s,color .3s;
+}
+.nav-cta:hover{background:var(--gold);color:#000;}
+.hamburger{
+  display:none;flex-direction:column;justify-content:center;align-items:center;
+  width:38px;height:38px;background:none;border:1px solid var(--border);
+  cursor:none;position:relative;flex-shrink:0;
+  transition:border-color .3s;
+}
+.hamburger:hover{border-color:var(--gold);}
+.hamburger span{
+  position:absolute;width:18px;height:1px;
+  background:var(--text);transition:transform .35s ease,opacity .25s ease,top .35s ease;
+}
+.hamburger span:nth-child(1){top:13px;}
+.hamburger span:nth-child(2){top:19px;}
+.hamburger span:nth-child(3){top:25px;}
+.hamburger.open span:nth-child(1){top:19px;transform:rotate(45deg);background:var(--gold);}
+.hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0);}
+.hamburger.open span:nth-child(3){top:19px;transform:rotate(-45deg);background:var(--gold);}
+
+/* MOBILE MENU */
+.mobile-menu{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  z-index:98;
+  display:flex;flex-direction:column;
+  background:rgba(6,6,6,0.97);
+  backdrop-filter:blur(24px);
+  padding:6rem 8% 3rem;
+  transform:translateY(-100%);
+  transition:transform .45s cubic-bezier(.77,0,.18,1);
+  border-bottom:1px solid var(--border);
+  pointer-events:none;
+}
+.mobile-menu.open{
+  transform:translateY(0);
+  pointer-events:all;
+}
+.mobile-menu ul{
+  list-style:none;display:flex;flex-direction:column;gap:0;
+  flex:1;justify-content:center;
+}
+.mobile-menu ul li{
+  border-bottom:1px solid rgba(201,168,76,0.08);
+  overflow:hidden;
+}
+.mobile-menu ul li:first-child{border-top:1px solid rgba(201,168,76,0.08);}
+.mobile-menu ul li a{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.4rem 0;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.8rem;letter-spacing:.08em;
+  color:var(--muted);text-decoration:none;
+  transition:color .3s,padding-left .3s;
+}
+.mobile-menu ul li a:hover{color:var(--gold);padding-left:.5rem;}
+.mobile-menu ul li a .menu-arrow{font-size:1.2rem;opacity:0;transition:opacity .3s,transform .3s;transform:translateX(-8px);}
+.mobile-menu ul li a:hover .menu-arrow{opacity:1;transform:translateX(0);}
+.mobile-menu-cta{
+  display:block;text-align:center;
+  background:var(--gold);color:#000;
+  padding:1rem 2rem;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;
+  text-decoration:none;margin-top:2rem;
+  transition:background .3s;
+}
+.mobile-menu-cta:hover{background:#E8C05A;}
+.mobile-menu-footer{
+  font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--muted);margin-top:1.5rem;text-align:center;
+}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;align-items:center;
+  padding:0 5%;
+  position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 70% 50%, rgba(201,168,76,0.06) 0%, transparent 70%),
+             radial-gradient(ellipse 40% 40% at 10% 80%, rgba(201,168,76,0.04) 0%, transparent 60%);
+}
+.hero-lines{
+  position:absolute;inset:0;
+  background-image:repeating-linear-gradient(90deg,rgba(201,168,76,0.03) 0px,transparent 1px,transparent 80px);
+}
+.hero-content{position:relative;z-index:2;max-width:560px;}
+.hero-eyebrow{
+  font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:1rem;
+  opacity:0;animation:fadeUp .8s ease .2s forwards;
+}
+.hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--gold);}
+.hero-name{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(5rem,14vw,13rem);
+  line-height:.9;letter-spacing:.02em;
+  opacity:0;animation:fadeUp .9s ease .4s forwards;
+}
+.hero-name .x{color:var(--gold);}
+.hero-tagline{
+  font-size:clamp(.95rem,2vw,1.15rem);
+  color:var(--muted);font-weight:300;
+  margin-top:1.8rem;letter-spacing:.05em;
+  opacity:0;animation:fadeUp .9s ease .6s forwards;
+  line-height:1.8;
+  max-width:520px;
+}
+.hero-tagline strong{color:var(--text);font-weight:400;}
+.hero-mini-stats{
+  display:flex;gap:2rem;margin-top:2rem;flex-wrap:wrap;
+  opacity:0;animation:fadeUp .9s ease .75s forwards;
+}
+.mini-stat{display:flex;align-items:baseline;gap:.4rem;}
+.mini-stat-num{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--gold);line-height:1;}
+.mini-stat-label{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+.mini-stat-sep{width:1px;height:1.8rem;background:var(--border);align-self:center;}
+.hero-actions{
+  display:flex;gap:1.2rem;margin-top:2rem;flex-wrap:wrap;
+  opacity:0;animation:fadeUp .9s ease .8s forwards;
+}
+.btn-primary{
+  background:var(--gold);color:#000;
+  padding:.9rem 2.5rem;font-family:'Space Grotesk',sans-serif;
+  font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;
+  font-weight:500;text-decoration:none;
+  transition:background .3s,transform .2s;
+  display:inline-block;
+}
+.btn-primary:hover{background:#E8C05A;transform:translateY(-2px);}
+.btn-ghost{
+  border:1px solid rgba(240,237,230,0.2);color:var(--text);
+  padding:.9rem 2.5rem;font-family:'Space Grotesk',sans-serif;
+  font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;
+  text-decoration:none;
+  transition:border-color .3s,transform .2s;
+  display:inline-block;
+}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px);}
+.hero-scroll{
+  position:absolute;bottom:3rem;left:5%;
+  display:flex;align-items:center;gap:.8rem;
+  font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+  opacity:0;animation:fadeUp .9s ease 1.2s forwards;
+}
+.scroll-line{width:60px;height:1px;background:var(--muted);}
+.hero-visual{
+  position:absolute;right:18%;top:22%;transform:translateY(-50%);
+  width:min(340px,36vw);height:min(420px,44vw);
+  opacity:0;animation:fadeLeft .9s ease .9s forwards;
+  pointer-events:none;
+  perspective:1000px;
+}
+.role-stack{
+  position:relative;width:100%;height:100%;
+}
+.role-card{
+  position:absolute;inset:0;
+  border:1px solid var(--border);
+  background:linear-gradient(135deg,rgba(17,17,17,0.95),rgba(10,10,10,0.98));
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:2rem 2rem 1.6rem;
+  opacity:0;
+  transform:translateY(60px) scale(0.96);
+  filter:blur(6px);
+  transition:opacity .65s cubic-bezier(.4,0,.2,1),transform .65s cubic-bezier(.4,0,.2,1),filter .65s cubic-bezier(.4,0,.2,1),border-color .4s ease,box-shadow .4s ease;
+  backface-visibility:hidden;
+  will-change:transform,opacity,filter;
+}
+.role-card.active{
+  opacity:1;transform:translateY(0) scale(1);filter:blur(0px);
+  border-color:rgba(201,168,76,0.35);
+  box-shadow:0 0 60px rgba(201,168,76,0.07),0 20px 60px rgba(0,0,0,0.5),inset 0 0 30px rgba(201,168,76,0.03);
+}
+.role-card.exit{
+  opacity:0;transform:translateY(-50px) scale(1.03);filter:blur(4px);
+}
+.role-card-top{display:flex;align-items:flex-start;justify-content:space-between;}
+.role-icon-wrap{
+  width:52px;height:52px;
+  border:1px solid rgba(201,168,76,0.2);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.role-icon-wrap::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(201,168,76,0.08),transparent);
+}
+.role-icon-wrap svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1;}
+.role-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:.85rem;letter-spacing:.2em;
+  color:rgba(201,168,76,0.3);
+}
+.role-card-mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:1.5rem 0 1rem;}
+.role-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2rem,4vw,2.8rem);
+  letter-spacing:.04em;color:var(--text);
+  line-height:1;
+}
+.role-title em{color:var(--gold);font-style:normal;}
+.role-desc{
+  font-family:'Cormorant Garamond',serif;
+  font-size:.95rem;color:var(--muted);
+  line-height:1.7;margin-top:.8rem;
+  font-style:italic;
+}
+.role-card-bot{
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid rgba(201,168,76,0.08);
+  padding-top:1rem;
+}
+.role-tag{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);opacity:.7;
+}
+.role-dots{display:flex;gap:.4rem;}
+.role-dot{
+  width:4px;height:4px;border-radius:50%;
+  background:rgba(201,168,76,0.2);
+  transition:background .4s,transform .4s;
+}
+.role-dot.on{background:var(--gold);transform:scale(1.4);}
+/* canvas micro-anim inside card */
+.role-canvas{width:100%;height:52px;display:block;opacity:.6;}
+.hero-stat-strip{
+  position:absolute;right:5%;top:38%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:3rem;
+  opacity:0;animation:fadeLeft .9s ease 1s forwards;
+}
+.stat-item{text-align:right;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;color:var(--gold);line-height:1;}
+.stat-label{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:.2rem;}
+
+/* ABOUT */
+.about{padding:8rem 5%;position:relative;}
+.about-inner{
+  display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;
+}
+.section-label{
+  font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1rem;
+  display:flex;align-items:center;gap:.8rem;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.about-heading{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3rem,6vw,5.5rem);
+  line-height:.95;color:var(--text);
+  position:relative;
+}
+.about-heading::after{
+  content:'';position:absolute;bottom:-15px;left:0;
+  width:80px;height:3px;
+  background:linear-gradient(90deg, var(--gold), transparent);
+  border-radius:2px;
+  box-shadow:0 0 20px rgba(201,168,76,0.5);
+}
+.about-heading em{color:var(--gold);font-style:normal;}
+.about-text{
+  font-size:1rem;line-height:1.9;color:var(--muted);
+  font-weight:300;margin-top:1.5rem;
+}
+.about-text strong{color:var(--text);font-weight:400;}
+.about-tags{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2rem;}
+.tag{
+  border:1px solid var(--border);
+  padding:.35rem 1rem;font-size:.72rem;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dim);
+  color:#9A7A30;
+}
+.about-right{position:relative;}
+.about-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  padding:2.5rem;
+}
+.about-card-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.2rem;letter-spacing:.1em;color:var(--muted);
+  margin-bottom:1.5rem;
+}
+.about-stack-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.9rem 0;border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.about-stack-row:last-child{border-bottom:none;}
+.stack-name{font-size:.85rem;color:var(--text);font-weight:400;}
+.stack-bar{
+  width:100px;height:2px;background:rgba(255,255,255,0.08);
+  position:relative;overflow:hidden;
+}
+.stack-bar-fill{height:100%;background:var(--gold);width:0%;transition:width 1.2s ease;}
+.about-card-footer{
+  margin-top:2rem;padding-top:1.5rem;
+  border-top:1px solid var(--border);
+  font-size:.75rem;color:var(--muted);letter-spacing:.1em;
+  display:flex;justify-content:space-between;
+}
+.about-card-footer span{color:var(--gold);}
+
+/* WHAT I DO */
+.what{padding:8rem 5%;background:var(--surface);}
+.what-header{text-align:center;margin-bottom:5rem;}
+.what-heading{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3.5rem,8vw,7rem);
+  letter-spacing:.05em;
+  position:relative;
+}
+.what-heading::after{
+  content:'';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  width:120px;height:3px;
+  background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  border-radius:2px;
+  box-shadow:0 0 25px rgba(201,168,76,0.6);
+}
+.what-heading em{color:var(--gold);font-style:normal;}
+.what-sub{font-size:.9rem;color:var(--muted);margin-top:1rem;letter-spacing:.05em;}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);}
+.pillar{
+  background:var(--surface);
+  padding:3rem 2rem;
+  transition:background .3s;
+  position:relative;overflow:hidden;
+}
+.pillar::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:var(--gold);transform:scaleX(0);transform-origin:left;
+  transition:transform .4s ease;
+}
+.pillar:hover::after{transform:scaleX(1);}
+.pillar:hover{background:var(--surface2);}
+.pillar-icon{
+  font-size:2.2rem;margin-bottom:2rem;display:block;
+  filter:grayscale(1);transition:filter .3s;
+}
+.pillar:hover .pillar-icon{filter:none;}
+.pillar-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:.9rem;letter-spacing:.2em;color:var(--gold-dim);
+  margin-bottom:.8rem;
+}
+.pillar-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.8rem;letter-spacing:.05em;
+  color:var(--text);margin-bottom:1rem;
+}
+.pillar-desc{font-size:.83rem;color:var(--muted);line-height:1.8;}
+
+/* COLLAB */
+.collab{padding:8rem 5%;}
+.collab-inner{display:grid;grid-template-columns:1fr 1.2fr;gap:6rem;align-items:start;}
+.collab-left .big-text{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3rem,7vw,6rem);
+  line-height:.95;
+  position:relative;
+}
+.collab-left .big-text::after{
+  content:'';position:absolute;bottom:-15px;left:0;
+  width:100px;height:3px;
+  background:linear-gradient(90deg, var(--gold), transparent);
+  border-radius:2px;
+  box-shadow:0 0 20px rgba(201,168,76,0.5);
+}
+.collab-left .big-text em{color:var(--gold);font-style:normal;}
+.collab-email{
+  display:flex;align-items:center;gap:1rem;
+  margin-top:3rem;
+  border-top:1px solid var(--border);
+  padding-top:2rem;
+}
+.email-icon{
+  width:42px;height:42px;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;flex-shrink:0;
+}
+.email-label{font-size:.68rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;}
+.email-val{font-size:.9rem;color:var(--gold);font-weight:400;margin-top:.2rem;}
+.collab-form{display:flex;flex-direction:column;gap:1.2rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-group{display:flex;flex-direction:column;gap:.5rem;}
+.form-group label{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+.form-group input,.form-group textarea,.form-group select{
+  background:var(--surface);
+  border:1px solid rgba(255,255,255,0.08);
+  color:var(--text);
+  padding:.85rem 1rem;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:.88rem;font-weight:300;
+  outline:none;
+  transition:border-color .3s;
+  resize:none;
+}
+.form-group input:focus,.form-group textarea:focus{
+  border-color:var(--gold);
+}
+.form-group input::placeholder,.form-group textarea::placeholder{color:rgba(122,117,112,0.5);}
+.form-group textarea{height:110px;}
+.submit-btn{
+  background:var(--gold);color:#000;border:none;
+  padding:1rem 2rem;font-family:'Space Grotesk',sans-serif;
+  font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;
+  font-weight:600;
+  transition:background .3s,transform .2s;
+  display:flex;align-items:center;justify-content:center;gap:.8rem;
+}
+.submit-btn:hover{background:#E8C05A;transform:translateY(-2px);}
+.form-note{font-size:.72rem;color:var(--muted);letter-spacing:.08em;}
+
+/* SOCIAL */
+.social-section{
+  border-top:1px solid var(--border);
+  padding:5rem 5%;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:2rem;
+}
+.social-label{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;letter-spacing:.1em;color:var(--muted);
+  position:relative;
+}
+.social-label::after{
+  content:'';position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);
+  width:60px;height:2px;
+  background:linear-gradient(90deg, var(--gold), transparent);
+  border-radius:2px;
+  box-shadow:0 0 15px rgba(201,168,76,0.4);
+}
+.social-links{display:flex;gap:1.5rem;}
+.social-link{
+  display:flex;align-items:center;gap:.7rem;
+  border:1px solid var(--border);
+  padding:.6rem 1.2rem;
+  color:var(--muted);text-decoration:none;
+  font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;
+  transition:border-color .3s,color .3s;
+}
+.social-link:hover{border-color:var(--gold);color:var(--gold);}
+.social-icon{font-size:1rem;}
+
+/* FOOTER */
+footer{
+  background:var(--surface);
+  padding:2rem 5%;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  border-top:1px solid var(--border);
+  gap:1rem;
+}
+.footer-sign{
+  justify-self:center;
+  opacity:0.92;
+  filter:invert(1) brightness(1.8) sepia(1) saturate(3) hue-rotate(5deg);
+  height:58px;
+  transition:opacity .3s,filter .3s;
+}
+.footer-sign:hover{opacity:1;filter:invert(1) brightness(2.2) sepia(1) saturate(4) hue-rotate(5deg);}
+.footer-copy{justify-self:end;}
+.footer-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.4rem;letter-spacing:.15em;color:var(--muted);
+}
+.footer-logo span{color:var(--gold);}
+.footer-copy{font-size:.7rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeLeft{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease;}
+.reveal.visible{opacity:1;transform:none;}
+
+/* MOBILE */
+@media(max-width:900px){
+  .nav-links,.nav-cta{display:none;}
+  .hamburger{display:flex;}
+  .hero-stat-strip{display:none;}
+  .hero{justify-content:center;text-align:center;flex-direction:column;padding-top:7rem;padding-bottom:6rem;align-items:center;}
+  .hero-content{max-width:100%;}
+  .hero-eyebrow{justify-content:center;}
+  .hero-eyebrow::before{display:none;}
+  .hero-actions{justify-content:center;}
+  .hero-tagline{max-width:100%;}
+  .hero-visual{
+    position:relative;right:auto;top:auto;transform:none;
+    width:min(340px,90vw);height:min(380px,90vw);
+    margin:2.5rem auto 0;
+    opacity:0;animation:fadeUp .9s ease .9s forwards;
+  }
+  .about-inner,.collab-inner{grid-template-columns:1fr;gap:3rem;}
+  .pillars{grid-template-columns:1fr 1fr;}
+  .form-row{grid-template-columns:1fr;}
+  nav{padding:1.2rem 5%;}
+  footer{grid-template-columns:1fr;justify-items:center;gap:.8rem;text-align:center;}
+  .footer-copy{justify-self:center;}
+  .social-section{flex-direction:column;align-items:center;text-align:center;}
+  .social-label{text-align:center;width:100%;justify-content:center;}
+  .social-links{flex-direction:column;align-items:center;width:100%;}
+  .social-link{justify-content:center;width:100%;max-width:280px;}
+  .footer{grid-template-columns:1fr;justify-items:center;gap:.8rem;text-align:center;}
+  .footer-copy{justify-self:center;}
+  .social-label{text-align:center;width:100%;}
+}
+@media(max-width:540px){
+  .pillars{grid-template-columns:1fr;}
+  .social-links{flex-direction:column;}
+  .social-section{flex-direction:column;align-items:center;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- Background Music -->
+<audio id="bg-music" loop>
+  <source src="./on.mp3" type="audio/mpeg">
+  Your browser does not support the audio element.
+</audio>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="cursor-dot"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">GOURAV<span>X</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#work">Content</a></li>
+    <li><a href="#collab">Collab</a></li>
+  </ul>
+  <a class="nav-cta" href="#collab">Work With Me</a>
+  <button class="hamburger" id="hamburger" aria-label="menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <ul>
+    <li><a href="#about" class="mobile-link">About <span class="menu-arrow">→</span></a></li>
+    <li><a href="#work" class="mobile-link">Content <span class="menu-arrow">→</span></a></li>
+    <li><a href="#collab" class="mobile-link">Collab <span class="menu-arrow">→</span></a></li>
+  </ul>
+  <a href="#collab" class="mobile-menu-cta mobile-link">Work With Me</a>
+  <div class="mobile-menu-footer">GouravX &nbsp;Â·&nbsp; Builder &nbsp;Â·&nbsp; Creator</div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Software Dev &bull; Content Creator &bull; Entrepreneur</div>
+    <h1 class="hero-name">GOURAV<span class="x">X</span></h1>
+    <p class="hero-tagline">
+      Building things that matter — in <strong>code</strong>, on <strong>camera</strong>, and in <strong>business</strong>. Full-stack engineer by day. Creator without limits, always.
+    </p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="#collab">Work With Me</a>
+      <a class="btn-ghost" href="#work">See What I Do</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="role-stack" id="role-stack">
+
+      <div class="role-card active" data-index="0">
+        <div class="role-card-top">
+          <div class="role-icon-wrap"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21" fill="rgba(201,168,76,0.15)" stroke-width="1.5"/></svg></div>
+          <span class="role-num">01 / 05</span>
+        </div>
+        <div class="role-card-mid">
+          <div class="role-title">YOU<em>TUBER</em></div>
+          <div class="role-desc">Tech tutorials, dev insights & real talk — building a community one video at a time.</div>
+        </div>
+        <canvas class="role-canvas" id="rc0"></canvas>
+        <div class="role-card-bot">
+          <span class="role-tag">GouravX Â· YouTube</span>
+          <div class="role-dots">
+            <div class="role-dot on"></div><div class="role-dot"></div><div class="role-dot"></div><div class="role-dot"></div><div class="role-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="role-card" data-index="1">
+        <div class="role-card-top">
+          <div class="role-icon-wrap"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg></div>
+          <span class="role-num">02 / 05</span>
+        </div>
+        <div class="role-card-mid">
+          <div class="role-title">POD<em>CASTER</em></div>
+          <div class="role-desc">Raw conversations on tech, life & the creator journey. No filters, just real stories.</div>
+        </div>
+        <canvas class="role-canvas" id="rc1"></canvas>
+        <div class="role-card-bot">
+          <span class="role-tag">GouravX Â· Podcast</span>
+          <div class="role-dots">
+            <div class="role-dot"></div><div class="role-dot on"></div><div class="role-dot"></div><div class="role-dot"></div><div class="role-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="role-card" data-index="2">
+        <div class="role-card-top">
+          <div class="role-icon-wrap"><svg viewBox="0 0 24 24"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/><line x1="14" y1="4" x2="10" y2="20"/></svg></div>
+          <span class="role-num">03 / 05</span>
+        </div>
+        <div class="role-card-mid">
+          <div class="role-title">DEV<em>ELOPER</em></div>
+          <div class="role-desc">Full-stack engineer crafting scalable apps with MERN, PHP & Laravel. 3+ years shipping.</div>
+        </div>
+        <canvas class="role-canvas" id="rc2"></canvas>
+        <div class="role-card-bot">
+          <span class="role-tag">Kyptronix LLP Â· Engineer</span>
+          <div class="role-dots">
+            <div class="role-dot"></div><div class="role-dot"></div><div class="role-dot on"></div><div class="role-dot"></div><div class="role-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="role-card" data-index="3">
+        <div class="role-card-top">
+          <div class="role-icon-wrap"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M17 6l-2-4H9L7 6"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="7" y1="6" x2="7" y2="10"/><line x1="12" y1="6" x2="12" y2="10"/><line x1="17" y1="6" x2="17" y2="10"/></svg></div>
+          <span class="role-num">04 / 05</span>
+        </div>
+        <div class="role-card-mid">
+          <div class="role-title">VLO<em>GGER</em></div>
+          <div class="role-desc">Behind the scenes of building a life — the grind, the wins, the lessons. All documented.</div>
+        </div>
+        <canvas class="role-canvas" id="rc3"></canvas>
+        <div class="role-card-bot">
+          <span class="role-tag">GouravX Â· Vlog</span>
+          <div class="role-dots">
+            <div class="role-dot"></div><div class="role-dot"></div><div class="role-dot"></div><div class="role-dot on"></div><div class="role-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="role-card" data-index="4">
+        <div class="role-card-top">
+          <div class="role-icon-wrap"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+          <span class="role-num">05 / 05</span>
+        </div>
+        <div class="role-card-mid">
+          <div class="role-title">ENTRE<em>PRENEUR</em></div>
+          <div class="role-desc">Building brands, products & systems that outlast the moment. Vision meets execution.</div>
+        </div>
+        <canvas class="role-canvas" id="rc4"></canvas>
+        <div class="role-card-bot">
+          <span class="role-tag">GouravX Â· Business</span>
+          <div class="role-dots">
+            <div class="role-dot"></div><div class="role-dot"></div><div class="role-dot"></div><div class="role-dot"></div><div class="role-dot on"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="hero-stat-strip">
+    <div class="stat-item"><div class="stat-num">3+</div><div class="stat-label">Years Dev</div></div>
+    <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Platforms</div></div>
+    <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">Ideas</div></div>
+  </div>
+  <div class="hero-scroll"><span class="scroll-line"></span> Scroll to explore</div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="reveal">
+      <div class="section-label">The Person Behind The X</div>
+      <h2 class="about-heading">CODE.<br><em>CREATE.</em><br>CONQUER.</h2>
+      <p class="about-text">
+        I'm Gourav Swarnakar — a <strong>Full-Stack Software Engineer</strong> with 3+ years of professional experience building scalable web applications. Currently at <strong>Kyptronix LLP</strong>, I specialize in the MERN stack, PHP, and Laravel.<br><br>
+        Beyond the code editor, I'm a content creator across YouTube, podcasting, gaming, and vlogging — merging the technical with the human.
+      </p>
+      <div class="about-tags">
+        <span class="tag">MERN Stack</span>
+        <span class="tag">PHP / Laravel</span>
+        <span class="tag">React & Next.js</span>
+        <span class="tag">Node.js</span>
+        <span class="tag">TypeScript</span>
+        <span class="tag">Docker</span>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="about-card">
+        <div class="about-card-title">Tech Proficiency</div>
+        <div id="stack-bars">
+          <div class="about-stack-row"><span class="stack-name">JavaScript / TS</span><div class="stack-bar"><div class="stack-bar-fill" data-width="95"></div></div></div>
+          <div class="about-stack-row"><span class="stack-name">React / Next.js</span><div class="stack-bar"><div class="stack-bar-fill" data-width="90"></div></div></div>
+          <div class="about-stack-row"><span class="stack-name">Node / Express</span><div class="stack-bar"><div class="stack-bar-fill" data-width="88"></div></div></div>
+          <div class="about-stack-row"><span class="stack-name">PHP / Laravel</span><div class="stack-bar"><div class="stack-bar-fill" data-width="85"></div></div></div>
+          <div class="about-stack-row"><span class="stack-name">MongoDB / MySQL</span><div class="stack-bar"><div class="stack-bar-fill" data-width="82"></div></div></div>
+          <div class="about-stack-row"><span class="stack-name">Docker / Git</span><div class="stack-bar"><div class="stack-bar-fill" data-width="78"></div></div></div>
+        </div>
+        <div class="about-card-footer">
+          <span>Currently at Kyptronix LLP</span>
+          <span><span>Feb 2023 â€” Present</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT I DO -->
+<section class="what" id="work">
+  <div class="what-header reveal">
+    <h2 class="what-heading">WHAT I <em>DO</em></h2>
+    <p class="what-sub">Four worlds. One creator. All in.</p>
+  </div>
+  <div class="pillars reveal">
+    <div class="pillar">
+      <span class="pillar-icon">🎬</span>
+      <div class="pillar-num">01</div>
+      <div class="pillar-title">YouTube</div>
+      <p class="pillar-desc">Tech insights, dev tutorials, and real-talk videos for creators and builders. Subscribe to GouravX on YouTube.</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">🎙️</span>
+      <div class="pillar-num">02</div>
+      <div class="pillar-title">Podcast</div>
+      <p class="pillar-desc">Raw conversations about tech, entrepreneurship, and the creator journey. No filters. Just real stories.</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">🎮</span>
+      <div class="pillar-num">03</div>
+      <div class="pillar-title">Gaming</div>
+      <p class="pillar-desc">Live sessions, game reviews, and everything in between. Where the dev takes a break and the gamer takes over.</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">🚀</span>
+      <div class="pillar-num">04</div>
+      <div class="pillar-title">Vlog & Biz</div>
+      <p class="pillar-desc">Behind-the-scenes of building a life as a developer-entrepreneur. Vlogs, ideas, and the grind — documented.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COLLAB -->
+<section class="collab" id="collab">
+  <div class="collab-inner">
+    <div class="collab-left reveal">
+      <div class="section-label">Let's Build Together</div>
+      <h2 class="big-text">GOT AN<br><em>IDEA?</em><br>LET'S TALK.</h2>
+      <p style="color:var(--muted);font-size:.9rem;line-height:1.8;margin-top:1.5rem;">
+        Open for brand deals, sponsored content, collaborations, promotions, and software projects. Reach out and let's create something worth talking about.
+      </p>
+      <div class="collab-email">
+        <div class="email-icon">✉</div>
+        <div>
+          <div class="email-label">Business Inquiries</div>
+          <div class="email-val">gouravx.official@gmail.com</div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <form class="collab-form" id="collab-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" placeholder="Rahul Sharma">
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" placeholder="+91 98765 43210">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label>Type of Inquiry</label>
+          <select style="background:var(--surface);border:1px solid rgba(255,255,255,0.08);color:var(--text);padding:.85rem 1rem;font-family:'Space Grotesk',sans-serif;font-size:.88rem;outline:none;appearance:none;">
+            <option value="">Select...</option>
+            <option>Brand Deal / Sponsorship</option>
+            <option>Content Collaboration</option>
+            <option>Promotion</option>
+            <option>Software Project</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Your Message</label>
+          <textarea placeholder="Tell me about what you have in mind..."></textarea>
+        </div>
+        <button class="submit-btn" type="submit">
+          <span>Send Inquiry</span>
+          <span>→</span>
+        </button>
+        <p class="form-note">I typically respond within 24–48 hours. No spam, ever.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL -->
+<div class="social-section reveal">
+  <div class="social-label">Find Me Online</div>
+  <div class="social-links">
+    <a class="social-link" href="https://facebook.com/realgouravx" target="_blank">
+      <span class="social-icon">f</span> Facebook
+    </a>
+    <a class="social-link" href="https://instagram.com/realgouravx" target="_blank">
+      <span class="social-icon">◉</span> Instagram
+    </a>
+    <a class="social-link" href="https://x.com/realgouravx" target="_blank">
+      <span class="social-icon">𝕏</span> Twitter / X
+    </a>
+    <a class="social-link" href="https://github.com/coderXgourav" target="_blank">
+      <span class="social-icon">⌥</span> GitHub
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">GOURAV<span>X</span></div>
+  <img src="sign.png" alt="Signature" class="footer-sign">
+  <div class="footer-copy">&copy; 2025 GouravX. All rights reserved.</div>
+</footer>
+
+<script>
+const cursor=document.getElementById('cursor');
+const ring=document.getElementById('cursor-ring');
+const cdot=document.getElementById('cursor-dot');
+let mx=0,my=0,rx=0,ry=0,tx=0,ty=0;
+
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+
+(function animRing(){
+  rx+=(mx-rx)*.1;ry+=(my-ry)*.1;
+  tx+=(mx-tx)*.06;ty+=(my-ty)*.06;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  cdot.style.left=tx+'px';cdot.style.top=ty+'px';
+  requestAnimationFrame(animRing);
+})();
+
+document.querySelectorAll('a,button,.pillar').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cursor.style.width='6px';cursor.style.height='6px';
+    cursor.style.background='#fff';
+    cursor.style.boxShadow='0 0 12px rgba(201,168,76,1),0 0 30px rgba(201,168,76,0.5)';
+    ring.style.width='52px';ring.style.height='52px';
+    ring.style.borderColor='rgba(201,168,76,0.9)';
+    ring.style.background='rgba(201,168,76,0.04)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cursor.style.width='8px';cursor.style.height='8px';
+    cursor.style.background='var(--gold)';
+    cursor.style.boxShadow='0 0 8px rgba(201,168,76,0.8),0 0 20px rgba(201,168,76,0.3)';
+    ring.style.width='36px';ring.style.height='36px';
+    ring.style.borderColor='rgba(201,168,76,0.6)';
+    ring.style.background='transparent';
+  });
+});
+
+document.addEventListener('mousedown',()=>{
+  cursor.style.transform='translate(-50%,-50%) scale(0.6)';
+  ring.style.transform='translate(-50%,-50%) scale(0.85)';
+});
+document.addEventListener('mouseup',()=>{
+  cursor.style.transform='translate(-50%,-50%) scale(1)';
+  ring.style.transform='translate(-50%,-50%) scale(1)';
+});
+
+const nav=document.querySelector('nav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>60);
+});
+
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+const barObs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.stack-bar-fill').forEach(b=>{b.style.width=b.dataset.width+'%';});
+      barObs.unobserve(e.target);
+    }
+  });
+},{threshold:.3});
+const stackEl=document.getElementById('stack-bars');
+if(stackEl)barObs.observe(stackEl);
+
+// Helper functions for error messages
+function addErrorMessage(input, message) {
+  removeErrorMessage(input);
+  
+  const errorDiv = document.createElement('div');
+  errorDiv.className = 'field-error';
+  errorDiv.textContent = message;
+  errorDiv.style.cssText = `
+    color: #ff6b6b;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    line-height: 1.4;
+  `;
+  
+  input.parentNode.style.position = 'relative';
+  input.parentNode.appendChild(errorDiv);
+}
+
+function removeErrorMessage(input) {
+  const existingError = input.parentNode.querySelector('.field-error');
+  if (existingError) {
+    existingError.remove();
+  }
+}
+
+document.getElementById('collab-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  
+  // Get form values
+  const name = document.querySelector('input[type="text"]').value.trim();
+  const phone = document.querySelector('input[type="tel"]').value.trim();
+  const email = document.querySelector('input[type="email"]').value.trim();
+  const inquiry = document.querySelector('select').value;
+  const message = document.querySelector('textarea').value.trim();
+  
+  // Validation
+  let isValid = true;
+  let errors = [];
+  
+  // Clear previous errors
+  document.querySelectorAll('.error-message').forEach(el => el.remove());
+  
+  // Name validation
+  if (!name) {
+    errors.push('Name is required');
+    document.querySelector('input[type="text"]').classList.add('error');
+  } else {
+    document.querySelector('input[type="text"]').classList.remove('error');
+    document.querySelector('input[type="text"]').placeholder = 'Rahul Sharma';
+  }
+  
+  // Email validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!email) {
+    errors.push('Email is required');
+    document.querySelector('input[type="email"]').classList.add('error');
+  } else if (!emailRegex.test(email)) {
+    errors.push('Please enter a valid email');
+    document.querySelector('input[type="email"]').classList.add('error');
+  } else {
+    document.querySelector('input[type="email"]').classList.remove('error');
+    document.querySelector('input[type="email"]').placeholder = 'you@example.com';
+  }
+  
+  // Phone validation (now required)
+  if (!phone) {
+    errors.push('Phone number is required');
+    document.querySelector('input[type="tel"]').classList.add('error');
+  } else if (!/^[\d\s\-\+\(\)]+$/.test(phone)) {
+    errors.push('Please enter a valid phone number');
+    document.querySelector('input[type="tel"]').classList.add('error');
+  } else {
+    document.querySelector('input[type="tel"]').classList.remove('error');
+    document.querySelector('input[type="tel"]').placeholder = '+91 98765 43210';
+  }
+  
+  // Inquiry type validation
+  if (!inquiry) {
+    errors.push('Please select inquiry type');
+    document.querySelector('select').classList.add('error');
+  } else {
+    document.querySelector('select').classList.remove('error');
+  }
+  
+  // Message validation
+  if (!message) {
+    errors.push('Message is required');
+    document.querySelector('textarea').classList.add('error');
+  } else if (message.length < 10) {
+    errors.push('Message must be at least 10 characters');
+    document.querySelector('textarea').classList.add('error');
+  } else {
+    document.querySelector('textarea').classList.remove('error');
+    document.querySelector('textarea').placeholder = 'Tell me about what you have in mind...';
+  }
+  
+  // Show errors if any
+  if (errors.length > 0) {
+    // Show top error message
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'error-message';
+    errorDiv.style.cssText = `
+      color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid #ff6b6b;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+    `;
+    errorDiv.innerHTML = errors.map(err => `${err}`).join('<br>');
+    
+    const form = document.getElementById('collab-form');
+    form.insertBefore(errorDiv, form.firstChild);
+    
+    // Scroll to top of form to see errors
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  
+  // Store data in localStorage
+  const formData = {
+    name,
+    phone,
+    email,
+    inquiry,
+    message,
+    timestamp: new Date().toISOString(),
+    id: Date.now()
+  };
+  
+  // Get existing submissions or create new array
+  let submissions = JSON.parse(localStorage.getItem('gouravx_submissions') || '[]');
+  submissions.push(formData);
+  
+  // Keep only last 50 submissions to avoid storage limits
+  if (submissions.length > 50) {
+    submissions = submissions.slice(-50);
+  }
+  
+  // Save to localStorage
+  localStorage.setItem('gouravx_submissions', JSON.stringify(submissions));
+  
+  // Show success message
+  const btn=e.target.querySelector('.submit-btn');
+  btn.innerHTML='<span>Message Sent!</span><span>✓</span>';
+  btn.style.background='#2a7a4b';
+  
+  // Log to console for development
+  console.log('Form submitted and stored:', formData);
+  console.log('All submissions:', submissions);
+  console.log('View stored data: Open DevTools → Application → Local Storage → gouravx_submissions');
+  
+  setTimeout(()=>{
+    btn.innerHTML='<span>Send Inquiry</span><span>→</span>';
+    btn.style.background='var(--gold)';
+    e.target.reset();
+    
+    // Clear any error styling
+    document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+  },3000);
+});
+
+// Add error styling
+const style = document.createElement('style');
+style.textContent = `
+  .error {
+    border-color: #ff6b6b !important;
+    box-shadow: 0 0 10px rgba(255, 107, 107, 0.2) !important;
+  }
+  .error:focus {
+    border-color: #ff6b6b !important;
+    box-shadow: 0 0 15px rgba(255, 107, 107, 0.3) !important;
+  }
+`;
+document.head.appendChild(style);
+
+// Role card auto-cycle
+(function(){
+  const cards=[...document.querySelectorAll('.role-card')];
+  let cur=0;
+
+  // Micro canvas animations per card
+  const microAnims=[
+    // 0: YouTuber â€” play bar equalizer
+    function(c,t){
+      const ctx=c.getContext('2d');const W=c.width,H=c.height;
+      ctx.clearRect(0,0,W,H);
+      const bars=18;const bw=W/bars*.6;
+      for(let i=0;i<bars;i++){
+        const h=(0.2+0.8*Math.abs(Math.sin(t*.04+i*.7)))*H*.85;
+        const x=i*(W/bars)+(W/bars-bw)/2;
+        const g=ctx.createLinearGradient(0,H,0,H-h);
+        g.addColorStop(0,'rgba(201,168,76,0.6)');g.addColorStop(1,'rgba(201,168,76,0.1)');
+        ctx.fillStyle=g;ctx.fillRect(x,H-h,bw,h);
+      }
+    },
+    // 1: Podcaster â€” sound wave
+    function(c,t){
+      const ctx=c.getContext('2d');const W=c.width,H=c.height;
+      ctx.clearRect(0,0,W,H);
+      ctx.beginPath();ctx.moveTo(0,H/2);
+      for(let x=0;x<W;x++){
+        const y=H/2+Math.sin(x*.04+t*.05)*Math.sin(x*.015+t*.02)*(H*.38);
+        ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle='rgba(201,168,76,0.5)';ctx.lineWidth=1.5;ctx.stroke();
+      // mirror
+      ctx.beginPath();ctx.moveTo(0,H/2);
+      for(let x=0;x<W;x++){
+        const y=H/2-Math.sin(x*.04+t*.05)*Math.sin(x*.015+t*.02)*(H*.38);
+        ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle='rgba(201,168,76,0.2)';ctx.lineWidth=1;ctx.stroke();
+    },
+    // 2: Developer â€” typing code line
+    function(c,t){
+      const ctx=c.getContext('2d');const W=c.width,H=c.height;
+      ctx.clearRect(0,0,W,H);
+      const lines=['const x = build();','> npm run dev','git push origin main'];
+      const li=Math.floor(t/80)%lines.length;
+      const chars=Math.floor((t%80)/80*lines[li].length);
+      ctx.font='11px monospace';
+      ctx.fillStyle='rgba(201,168,76,0.55)';
+      ctx.fillText(lines[li].slice(0,chars)+'_',10,H/2+4);
+      // scan line
+      ctx.fillStyle='rgba(201,168,76,0.04)';
+      ctx.fillRect(0,0,W,H);
+    },
+    // 3: Vlogger â€” film strip flicker
+    function(c,t){
+      const ctx=c.getContext('2d');const W=c.width,H=c.height;
+      ctx.clearRect(0,0,W,H);
+      const frames=6;const fw=W/frames;
+      for(let i=0;i<frames;i++){
+        const active=Math.floor(t/18)%frames===i;
+        ctx.strokeStyle=active?'rgba(201,168,76,0.7)':'rgba(201,168,76,0.12)';
+        ctx.lineWidth=1;
+        ctx.strokeRect(i*fw+2,2,fw-4,H-4);
+        if(active){
+          ctx.fillStyle='rgba(201,168,76,0.08)';
+          ctx.fillRect(i*fw+2,2,fw-4,H-4);
+          // record dot
+          ctx.beginPath();ctx.arc(i*fw+fw/2,H/2,3,0,Math.PI*2);
+          ctx.fillStyle='rgba(201,168,76,0.8)';ctx.fill();
+        }
+      }
+    },
+    // 4: Entrepreneur â€” rising graph
+    function(c,t){
+      const ctx=c.getContext('2d');const W=c.width,H=c.height;
+      ctx.clearRect(0,0,W,H);
+      const pts=10;
+      const points=Array.from({length:pts},(_, i)=>{
+        const base=1-(i/(pts-1));
+        return{x:i*(W/(pts-1)),y:H-(base*H*.75+Math.sin(t*.03+i)*H*.08+H*.1)};
+      });
+      // area fill
+      ctx.beginPath();ctx.moveTo(points[0].x,H);
+      points.forEach(p=>ctx.lineTo(p.x,p.y));
+      ctx.lineTo(points[pts-1].x,H);ctx.closePath();
+      const g=ctx.createLinearGradient(0,0,0,H);
+      g.addColorStop(0,'rgba(201,168,76,0.18)');g.addColorStop(1,'rgba(201,168,76,0)');
+      ctx.fillStyle=g;ctx.fill();
+      // line
+      ctx.beginPath();points.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+      ctx.strokeStyle='rgba(201,168,76,0.6)';ctx.lineWidth=1.5;ctx.stroke();
+      // dots
+      points.forEach(p=>{
+        ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);
+        ctx.fillStyle='rgba(201,168,76,0.8)';ctx.fill();
+      });
+    }
+  ];
+
+  // Init canvases after layout
+  function initCanvases(){
+    cards.forEach((card,i)=>{
+      const c=document.getElementById('rc'+i);
+      if(!c)return;
+      c.width=c.parentElement.offsetWidth||300;c.height=52;
+    });
+  }
+  window.addEventListener('load',initCanvases);
+  initCanvases();
+  
+  // Auto-play music after 0.5 seconds
+  setTimeout(() => {
+    const bgMusic = document.getElementById('bg-music');
+    bgMusic.play().catch(e => console.log('Music play failed:', e));
+  }, 500);
+
+  // Run micro animations
+  let t=0;
+  function animMicro(){
+    cards.forEach((card,i)=>{
+      const c=document.getElementById('rc'+i);
+      if(c&&microAnims[i])microAnims[i](c,t);
+    });
+    t++;requestAnimationFrame(animMicro);
+  }
+  animMicro();
+
+  // Cycle cards
+  function goTo(next){
+    const prev=cur;
+    const prevCard=cards[prev];
+    const nextCard=cards[next];
+
+    // Exit current
+    prevCard.classList.remove('active');
+    prevCard.classList.add('exit');
+    setTimeout(()=>prevCard.classList.remove('exit'),700);
+
+    // Stagger inner elements of next card before making active
+    const els=nextCard.querySelectorAll('.role-card-top,.role-title,.role-desc,.role-canvas,.role-card-bot');
+    els.forEach(el=>{
+      el.style.opacity='0';
+      el.style.transform='translateY(14px)';
+      el.style.transition='none';
+    });
+
+    nextCard.classList.add('active');
+
+    // Stagger each element in
+    els.forEach((el,i)=>{
+      setTimeout(()=>{
+        el.style.transition=`opacity .5s ease, transform .5s cubic-bezier(.4,0,.2,1)`;
+        el.style.opacity='1';
+        el.style.transform='translateY(0)';
+      }, 120 + i*80);
+    });
+
+    cur=next;
+  }
+  setInterval(()=>goTo((cur+1)%cards.length),3400);
+})();
+
+const hamburger=document.getElementById('hamburger');
+const mobileMenu=document.getElementById('mobile-menu');
+function closeMenu(){
+  hamburger.classList.remove('open');
+  mobileMenu.classList.remove('open');
+  document.body.style.overflow='';
+}
+hamburger.addEventListener('click',()=>{
+  const isOpen=mobileMenu.classList.toggle('open');
+  hamburger.classList.toggle('open',isOpen);
+  document.body.style.overflow=isOpen?'hidden':'';
+});
+document.querySelectorAll('.mobile-link').forEach(l=>l.addEventListener('click',closeMenu));
+</script>
+</body>
+</html>
